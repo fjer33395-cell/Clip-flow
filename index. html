@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>V POKER - Texas Hold'em</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#000;color:#fff;font-family:sans-serif;overflow:hidden;height:100dvh}
+.top{height:48px;display:flex;justify-content:space-around;align-items:center;background:#111;border-bottom:1px solid #222;position:relative;z-index:20}
+.top button{background:none;border:none;color:#fff;font-size:24px}
+.top .active{color:#ffd700}
+.coins{background:#222;padding:5px 12px;border-radius:20px;font-weight:bold}
+#feed{height:calc(100dvh - 48px - 68px);overflow-y:scroll;scroll-snap-type:y mandatory}
+.tablePage{height:100%;scroll-snap-align:start;position:relative;background:radial-gradient(circle at 50% 40%,#1a0a2e,#000 75%);padding:10px}
+.table{width:100%;height:78%;max-width:420px;margin:0 auto;background:radial-gradient(ellipse at center,#a80000 0%,#7a0000 55%,#4a0000 100%);border:10px solid #3a2408;border-radius:50%;position:relative;box-shadow:inset 0 0 40px #000,0 0 30px #000}
+.logo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;opacity:.95}
+.logo b{font-size:36px;letter-spacing:2px}.logo b span{font-size:44px;color:#fff}
+.logo small{letter-spacing:4px;color:#ffcc99;font-size:11px}
+.player{position:absolute;text-align:center;width:76px}
+.player .ava{width:56px;height:56px;border-radius:50%;background:#222;border:3px solid #ffd700;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto;overflow:hidden}
+.player .ava img{width:100%;height:100%;object-fit:cover}
+.player .chip{background:#000;border:1px solid #555;border-radius:12px;font-size:12px;padding:2px 6px;margin-top:3px;display:inline-block}
+.player .cards{font-size:22px;margin-top:2px}
+.player.me .ava{width:68px;height:68px;border:4px solid #ffd700}
+.p1{left:6%;top:16%}.p2{right:6%;top:16%}.p3{left:4%;top:55%}.p4{right:4%;top:55%}.pMe{left:50%;bottom:2%;transform:translateX(-50%)}
+.community{position:absolute;left:50%;top:58%;transform:translateX(-50%);display:flex;gap:6px}
+.card{width:42px;height:58px;background:#fff;color:#000;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold;box-shadow:0 2px 6px #000}
+.card.red{color:#d00}.card.back{background:#1e5eff;color:#fff;font-size:22px}
+.pot{position:absolute;left:50%;top:44%;transform:translateX(-50%);background:#000;border:1px solid #666;padding:5px 14px;border-radius:20px;font-size:14px}
+.msg{position:absolute;left:50%;top:34%;transform:translateX(-50%);background:rgba(0,0,0,.7);padding:6px 12px;border-radius:12px;font-size:13px;white-space:nowrap}
+.controls{height:68px;background:#000;display:flex;gap:8px;padding:8px;align-items:center}
+.controls button{flex:1;height:48px;border-radius:12px;border:none;font-weight:900;font-size:17px;color:#fff}
+.bFold{background:#c00}.bCheck{background:#0a5cff}.bRaise{background:#0a8a2e}
+.sliderRow{display:flex;align-items:center;gap:6px;padding:0 10px;font-size:12px}
+.sliderRow input{flex:1}
+.page{display:none;height:calc(100dvh - 48px);overflow-y:auto;padding:16px;background:#0a0a0a}
+.profileTop{display:flex;gap:12px;align-items:center}
+.profileTop img{width:74px;height:74px;border-radius:50%;object-fit:cover;border:2px solid #fff}
+.bigCoins{text-align:center;background:#111;padding:10px;border-radius:12px;margin:14px 0;font-size:22px;font-weight:bold}
+.adBtn{width:100%;background:#e00;color:#fff;border:2px solid #ff5555;padding:14px;border-radius:30px;font-weight:900;font-size:18px;box-shadow:0 0 18px #f00}
+.wheelBtn{width:64px;height:64px;border-radius:50%;background:conic-gradient(#f00,#ff0,#0f0,#00f,#f0f,#f00);display:flex;align-items:center;justify-content:center;font-size:28px;float:right;margin-top:12px;border:3px solid #fff}
+.startBtn{position:fixed;right:10px;bottom:80px;background:#0a9be0;color:#fff;padding:12px 18px;border-radius:8px;font-weight:900;border:none;font-size:18px}
+input,select{width:100%;padding:12px;margin:8px 0;border-radius:10px;border:1px solid #333;background:#1a1a1a;color:#fff}
+.setBtn{width:100%;padding:12px;margin-top:8px;background:#222;color:#fff;border:1px solid #444;border-radius:10px;text-align:left}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:50}
+.modal>div{background:#111;padding:20px;border-radius:16px;width:90%;max-width:340px;text-align:center}
+</style>
+</head>
+<body>
+<div class="top">
+<button onclick="showPage('home')" id="btnHome" class="active">🏠</button>
+<button onclick="showPage('leader')">📊</button>
+<button onclick="showPage('profile')">👤</button>
+<span class="coins">🪙 <span id="coinTop">20000</span></span>
+</div>
+
+<div id="home">
+<div id="feed"></div>
+<div class="sliderRow"><span>เดิมพัน</span><input type="range" id="betSlider" min="100" max="1000" step="100" value="100" oninput="document.getElementById('betVal').innerText=this.value"><b>🪙 <span id="betVal">100</span></b></div>
+<div class="controls"><button class="bFold" onclick="doFold()">FOLD</button><button class="bCheck" onclick="doCheck()">CHECK ✓</button><button class="bRaise" onclick="doRaise()">RAISE ↑</button></div>
+</div>
+
+<div id="profile" class="page">
+<div class="profileTop"><label><img id="myAvatar" src="https://i.pravatar.cc/150?img=12"><input type="file" accept="image/*" hidden onchange="changeAvatar(event)"></label><div><input id="myName" value="Nno Fov" onchange="saveProfile()"><div style="color:#aaa">@peiko1490</div></div><button onclick="showSettings()" style="background:none;border:none;font-size:24px">⚙️</button></div>
+<div class="bigCoins">🪙 <span id="coinProfile">20000</span></div>
+<button class="adBtn" onclick="watchAd()">▶ ดูโฆษณา +100 🪙</button>
+<p id="adLeft" style="text-align:center;margin-top:8px;color:#aaa">เหลือวันนี้ 5 ครั้ง</p>
+<div class="wheelBtn" onclick="spinWheel()">🎡</div>
+<p style="margin-top:70px;color:#aaa;font-size:13px">วงล้อหมุนได้วันละ 3 ครั้ง รีเซ็ต 06:00 • เหรียญใช้เล่นในเกมเท่านั้น แลกเงินจริงไม่ได้</p>
+<button class="startBtn" onclick="showPage('home')">« เริ่มเกม</button>
+</div>
+
+<div id="leader" class="page"><h2>🏆 อันดับ</h2><div id="leaderList" style="margin-top:12px"></div><p style="color:#aaa;margin-top:10px">ผู้เล่นทั้งหมดเป็น AI ฝึกเล่น ไม่ใช่ผู้เล่นจริง</p></div>
+
+<div id="settingsModal" class="modal"><div>
+<h3>ตั้งค่า / ผูกบัญชี</h3>
+<p style="color:#aaa;font-size:13px;margin:8px 0">ผูกบัญชีไว้กันไอดีหาย เหรียญและข้อมูลจะยังอยู่</p>
+<input id="emailInput" placeholder="ใส่อีเมล">
+<input id="passInput" type="password" placeholder="ใส่รหัสผ่าน">
+<button class="adBtn" style="box-shadow:none" onclick="saveAccount()">บันทึกบัญชี</button>
+<button class="setBtn" onclick="alert('เล่นแบบไม่ต้องมีอีเมลก็ได้ เหรียญเก็บในเครื่องนี้')">▶ เล่นโดยไม่มีอีเมล</button>
+<button class="setBtn" onclick="if(confirm('ล้างเหรียญทั้งหมด?')){localStorage.clear();location.reload()}">🗑 ล้างข้อมูล</button>
+<button class="setBtn" onclick="closeSettings()">ปิด</button>
+</div></div>
+
+<div id="wheelModal" class="modal"><div><h2>🎡 วงล้อ</h2><p id="wheelResult" style="font-size:22px;margin:16px 0">กดหมุนเลย!</p><button class="adBtn" style="box-shadow:none" onclick="doSpin()">หมุน</button><button class="setBtn" onclick="closeWheel()">ปิด</button></div></div>
+
+<script>
+let coins = parseInt(localStorage.getItem('v_coins')||'20000');
+let adLeft = parseInt(localStorage.getItem('v_ad')||'5');
+let spinLeft = parseInt(localStorage.getItem('v_spin')||'3');
+let lastReset = localStorage.getItem('v_reset')||'';
+let today = new Date().toDateString();
+if(lastReset!==today){ let h=new Date().getHours(); if(h>=6){ adLeft=5; spinLeft=3; localStorage.setItem('v_reset',today); } }
+let suits=['♠','♥','♦','♣']; let ranks=['A','K','Q','J','10','9','8','7','6','5','4','3','2'];
+let names=['AI Leo','AI Mia','AI Ken','AI Zara','AI Max','AI Nuna','AI Tom','AI Ploy'];
+let currentTable=0, myCards=[], comCards=[], pot=0, inGame=false;
+function save(){ localStorage.setItem('v_coins',coins); localStorage.setItem('v_ad',adLeft); localStorage.setItem('v_spin',spinLeft); document.querySelectorAll('#coinTop,#coinProfile').forEach(e=>e.innerText=coins.toLocaleString()); document.getElementById('adLeft').innerText='เหลือวันนี้ '+adLeft+' ครั้ง'; }
+function rndCard(used){ let c; do{ c=ranks[Math.floor(Math.random()*ranks.length)]+suits[Math.floor(Math.random()*suits.length)]; }while(used.includes(c)); used.push(c); return c; }
+function cardHTML(c,back=false){ if(back) return '<div class="card back">V</div>'; let red=c.includes('♥')||c.includes('♦'); return '<div class="card '+(red?'red':'')+'">'+c+'</div>'; }
+function makeTable(i){
+ let count = 2+Math.floor(Math.random()*3); // 2-4 คนรวมเรา
+ let stake = [100,500,1000,5000][Math.floor(Math.random()*4)];
+ let used=[]; let players=[];
+ for(let k=0;k<count;k++){ let n=names[Math.floor(Math.random()*names.length)]; players.push({name:n, coins: 1000+Math.floor(Math.random()*20000), cards:[rndCard(used),rndCard(used)]}); }
+ let div=document.createElement('div'); div.className='tablePage';
+ let playersHTML='';
+ let pos=['p1','p2','p3','p4'];
+ players.forEach((p,idx)=>{ playersHTML+='<div class="player '+pos[idx]+'"><div class="ava">🤖</div><div style="font-size:11px">'+p.name+' <span style="color:#ffd700">AI</span></div><div class="chip">🪙 '+p.coins.toLocaleString()+'</div><div class="cards">🂠 🂠</div></div>'; });
+ div.innerHTML='<div class="table"><div class="logo"><b><span>V</span> POKER</b><br><small>TEXAS HOLD\'EM • โต๊ะ '+(i+1)+' • เดิมพัน '+stake+'</small></div><div class="pot">🪙 POT <span id="pot-'+i+'">0</span></div><div class="msg" id="msg-'+i+'">ปัดขึ้น / ลง เปลี่ยนโต๊ะ • กดเริ่มเกม</div><div class="community" id="com-'+i+'"></div>'+playersHTML+'<div class="player pMe"><div class="ava"><img src="'+document.getElementById('myAvatar').src+'"></div><div style="font-size:12px">คุณ (You)</div><div class="chip">🪙 <span id="myCoins-'+i+'">'+coins.toLocaleString()+'</span></div><div class="cards" id="myCards-'+i+'">🂠 🂠</div></div></div><div style="text-align:center;margin-top:8px"><button onclick="startGame('+i+')" style="background:#0a8a2e;color:#fff;border:none;padding:10px 24px;border-radius:20px;font-weight:900">▶ เริ่มเล่นโต๊ะนี้</button> <button onclick="watchTable('+i+')" style="background:#333;color:#fff;border:none;padding:10px 18px;border-radius:20px">👀 ดู AI เล่น</button></div>';
+ return div;
+}
+function renderFeed(){ let feed=document.getElementById('feed'); feed.innerHTML=''; for(let i=0;i<6;i++) feed.appendChild(makeTable(i)); feed.onscroll=()=>{ if(feed.scrollTop+feed.clientHeight>feed.scrollHeight-200){ feed.appendChild(makeTable(feed.children.length)); } }; }
+function startGame(i){ currentTable=i; inGame=true; let bet=parseInt(document.getElementById('betSlider').value); if(coins<bet){ alert('เหรียญหมด! ไปดูโฆษณาหรือหมุนวงล้อที่หน้าโปรไฟล์'); showPage('profile'); return; } coins-=bet; pot=bet*2; let used=[]; myCards=[rndCard(used),rndCard(used)]; comCards=[rndCard(used),rndCard(used),rndCard(used)]; document.getElementById('pot-'+i).innerText=pot; document.getElementById('myCards-'+i).innerHTML=myCards.map(c=>'<span style="background:#fff;color:#000;padding:2px 4px;border-radius:4px">'+c+'</span>').join(' '); document.getElementById('com-'+i).innerHTML=comCards.map(cardHTML).join(''); document.getElementById('msg-'+i).innerText='ไพ่ของคุณแจกแล้ว! เลือก FOLD / CHECK / RAISE'; save(); }
+function watchTable(i){ let msg=document.getElementById('msg-'+i); let actions=['AI Leo ลง 500','AI Mia หมอบ','AI Ken RAISE 1000','AI Zara CHECK']; msg.innerText=actions[Math.floor(Math.random()*actions.length)]+' • ดูอย่างเดียว'; setTimeout(()=>{ msg.innerText='AI เล่นกันเองอยู่ คุณสามารถเข้าร่วมได้'; },2000); }
+function doFold(){ if(!inGame) return alert('กดเริ่มเล่นโต๊ะนี้ก่อน'); alert('คุณหมอบแล้ว เสียเดิมพันรอบนี้'); inGame=false; }
+function doCheck(){ if(!inGame) return alert('กดเริ่มเล่นโต๊ะนี้ก่อน'); alert('CHECK สำเร็จ รอไพ่รอบต่อไป'); }
+function doRaise(){ if(!inGame) return alert('กดเริ่มเล่นโต๊ะนี้ก่อน'); let bet=parseInt(document.getElementById('betSlider').value); if(coins<bet) return alert('เหรียญไม่พอ'); coins-=bet; pot+=bet*2; let win=Math.random()>0.45; if(win){ coins+=pot; alert('คุณชนะ! +'+pot+' เหรียญ 🎉'); } else { alert('รอบนี้ AI ชนะ pot '+pot); } pot=0; inGame=false; save(); }
+function showPage(p){ document.getElementById('home').style.display=p==='home'?'block':'none'; document.getElementById('profile').style.display=p==='profile'?'block':'none'; document.getElementById('leader').style.display=p==='leader'?'block':'none'; document.getElementById('btnHome').classList.toggle('active',p==='home'); if(p==='leader'){ document.getElementById('leaderList').innerHTML=names.slice(0,5).map((n,i)=>'<div style="background:#111;padding:12px;border-radius:10px;margin-bottom:8px"> '+(i+1)+'. '+n+' (AI) - '+(5000+Math.floor(Math.random()*20000))+' 🪙</div>').join(''); } }
+function watchAd(){ if(adLeft<=0) return alert('ดูโฆษณาครบ 5 ครั้งแล้ววันนี้ รอพรุ่งนี้ 06:00'); let el=document.getElementById('wheelModal'); alert('กำลังเล่นโฆษณาจำลอง 3 วินาที...'); setTimeout(()=>{ adLeft--; coins+=100; save(); alert('ได้รับ +100 เหรียญ!'); },500); }
+function spinWheel(){ document.getElementById('wheelModal').style.display='flex'; }
+function doSpin(){ if(spinLeft<=0) return alert('หมุนครบ 3 ครั้งแล้ววันนี้'); let prizes=[100,200,500,1000,1000,5000,10000,20000]; let pr=prizes[Math.floor(Math.random()*prizes.length)]; spinLeft--; coins+=pr; save(); document.getElementById('wheelResult').innerText='ได้ '+pr+' เหรียญ! เหลือหมุน '+spinLeft+' ครั้ง'; }
+function closeWheel(){ document.getElementById('wheelModal').style.display='none'; }
+function showSettings(){ document.getElementById('settingsModal').style.display='flex'; }
+function closeSettings(){ document.getElementById('settingsModal').style.display='none'; }
+function saveAccount(){ let e=document.getElementById('emailInput').value; if(!e.includes('@')) return alert('ใส่อีเมลให้ถูกครับ'); localStorage.setItem('v_email',e); localStorage.setItem('v_pass',document.getElementById('passInput').value); alert('บันทึกบัญชีแล้ว! ไอดีจะไม่หาย'); closeSettings(); }
+function changeAvatar(e){ let f=e.target.files[0]; if(!f) return; let url=URL.createObjectURL(f); document.getElementById('myAvatar').src=url; localStorage.setItem('v_avatar',url); }
+function saveProfile(){ localStorage.setItem('v_name',document.getElementById('myName').value); }
+renderFeed(); save();
+</script>
+</body>
+</html>
